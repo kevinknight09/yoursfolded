@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="500" viewBox="0 0 420 250">
+<g transform="rotate(-10 210 125)" stroke="#9b463e" fill="none" opacity=".72">
+<defs>
+ <path id="wave" d="M208 78q30 18 63 3t66 0t66 0"/>
+ <path id="arc" d="M42 124a77 77 0 0 1 154 0"/>
+</defs>
+<g stroke-width="3">
+ <circle cx="119" cy="124" r="102"/>
+ <circle cx="119" cy="124" r="95" stroke-width="1.5"/>
+ <circle cx="119" cy="124" r="64" stroke-width="2"/>
+ <path d="M78 98h82v52H78zM78 98l41 33 41-33M78 150l31-27m51 27-31-27" stroke-linejoin="round"/>
+ <path fill="#9b463e" stroke="#fffaf0" d="M119 141c-4-6-18-13-18-24 0-9 12-13 18-4 6-9 18-5 18 4 0 11-14 18-18 24Z"/>
+ <use href="#wave"/><use href="#wave" y="16"/><use href="#wave" y="32"/><use href="#wave" y="48"/><use href="#wave" y="64"/>
+</g>
+<g stroke="none" fill="#9b463e" font-family="Georgia, serif" text-anchor="middle" font-weight="bold">
+<text font-size="18" letter-spacing="2.7"><textPath href="#arc" startOffset="50%">HAPPY NEW YEAR</textPath></text>
+<text x="120" y="208" font-size="21" letter-spacing="3">2027</text>
+<path d="M47 144l3 9 9 3-9 3-3 9-3-9-9-3 9-3zm144 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/>
+</g>
+</g></svg>

@@ -1,0 +1,32 @@
+{
+  "name": "dearly",
+  "version": "1.0.0",
+  "description": "Illustrated New Year cards to share or fold",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build --base=./",
+    "preview": "vite preview",
+    "test": "node test.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^6.0.2",
+    "@fontsource-variable/lora": "^6.0.2",
+    "@fontsource-variable/noto-sans-bengali": "^6.0.1",
+    "@fontsource-variable/noto-serif-bengali": "^6.0.1",
+    "@fontsource-variable/playfair-display": "^6.0.2",
+    "@fontsource/galada": "^6.0.0",
+    "@fontsource/parisienne": "^6.0.0",
+    "fflate": "^0.8.4",
+    "lucide": "^1.97.0",
+    "pdf-lib": "^1.17.1"
+  },
+  "private": true,
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
