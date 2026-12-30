@@ -58,6 +58,8 @@ const closeButton =
   "</button>";
 const ornament =
   '<div class="ornament" aria-hidden="true"><span></span>✦<span></span></div>';
+const credit =
+  '<p class="credit">Designed and developed by <strong>Rounak Saha</strong></p>';
 const filters = [
   "All cards",
   "Bengali",
@@ -103,7 +105,7 @@ function home() {
  <div class="filters"></div>
  <div class="grid"></div>
  </section></main>
- <footer class="wrap">${ornament}<p>Made for the people you’re thinking of.</p></footer>`;
+ <footer class="wrap">${ornament}<p>Made for the people you’re thinking of.</p>${credit}</footer>`;
   gallery();
 }
 function gallery() {
@@ -291,7 +293,7 @@ function recipient(n: Note) {
   app.innerHTML = `<div class="recipient">${brand}
  <main><div class="kicker"><span></span>Special delivery<span></span></div><h1>A card for you</h1>
  ${book(n)}<p class="sr transcript" hidden></p><button data-act="flip" class="primary open-btn"></button>
- <a class="create" href="./">Make your own card ${icon(ArrowRight, 16)}</a></main></div>`;
+ <a class="create" href="./">Make your own card ${icon(ArrowRight, 16)}</a></main><footer>${credit}</footer></div>`;
   $(".transcript").textContent = [n.to, n.body, n.from].join(" ");
   draw(n);
   showSide(false);

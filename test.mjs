@@ -46,6 +46,8 @@ try {
   }
   await page.goto(url);
   await shot("home");
+  const credit = "Designed and developed by Rounak Saha";
+  assert.equal(await page.innerText("footer .credit"), credit);
   await click("guide");
   await click("close");
   for (let i = 1; i < 6; i++) {
@@ -88,6 +90,7 @@ try {
   await click("flip");
   await page.waitForTimeout(1000);
   await shot("read");
+  assert.equal(await page.innerText("footer .credit"), credit);
   assert.ok((await page.textContent(".transcript")).includes("Dear Mira,"));
   await page.goto(url + "#card=broken");
   await page.waitForSelector(".empty");
@@ -115,6 +118,7 @@ try {
   await page.reload();
   await click("filter", 1);
   await shot("bengali-mobile");
+  await page.locator("footer").screenshot({ path: "qa/footer.png" });
   await page.setViewportSize({ width: 1320, height: 900 });
   await shot("bengali");
   const wishes = new Set();
