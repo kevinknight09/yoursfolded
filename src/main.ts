@@ -62,8 +62,8 @@ const closeButton =
   "</button>";
 const ornament =
   '<div class="ornament" aria-hidden="true"><span></span>✦<span></span></div>';
-const credit = `<p class="credit">Designed and developed by <strong>Rounak Saha</strong></p>
-  <a class="follow" href="https://www.instagram.com/catch_my_code/" target="_blank" rel="noopener noreferrer">Follow @catch_my_code on Instagram ${icon(ExternalLink, 14)}</a>`;
+const credit = `<p class="credit">Designed and developed by <strong>Rounak Saha</strong></p>`;
+const follow = `<a class="follow" href="https://www.instagram.com/catch_my_code/" target="_blank" rel="noopener noreferrer">Follow @catch_my_code on Instagram ${icon(ExternalLink, 14)}</a>`;
 const filters = [
   "All cards",
   "Bengali",
@@ -114,7 +114,7 @@ function home() {
  <div class="filters"></div>
  <div class="grid"></div>
  </section></main>
- <footer class="wrap">${ornament}<p>Made for the people you’re thinking of.</p>${credit}</footer>`;
+ <footer class="wrap">${ornament}<p>Made for the people you’re thinking of.</p>${credit}${follow}</footer>`;
   gallery();
 }
 function gallery() {

@@ -91,16 +91,16 @@ async function artwork(note: Note, photo: boolean) {
       star(330, 199, 6);
       star(390, 199, 6);
     }
-    c.fillStyle = "#734535";
-    c.font = '500 26px "DM Sans Variable"';
-    c.fillText(
-      publicSite
-        ? (site.host + site.pathname).replace(/\/$/, "")
-        : "@catch_my_code",
-      360,
-      photo ? 1233 : 1127,
-      635,
-    );
+    if (publicSite) {
+      c.fillStyle = "#734535";
+      c.font = '500 26px "DM Sans Variable"';
+      c.fillText(
+        (site.host + site.pathname).replace(/\/$/, ""),
+        360,
+        photo ? 1233 : 1127,
+        635,
+      );
+    }
     if (photo) {
       page(front, 148, 116, 424);
       page(message, 148, 664, 424);

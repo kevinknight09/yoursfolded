@@ -108,6 +108,7 @@ try {
   }
   await page.goto(link);
   await shot("delivery");
+  assert.equal(await page.locator(".follow").count(), 0);
   assert.equal(await page.innerText(".brand"), "Yours, Folded");
   await click("flip");
   await page.waitForTimeout(1000);
@@ -212,6 +213,13 @@ try {
     "image/jpeg",
   ]);
   await shot("public-share");
+  await click("finish");
+  await click("video");
+  await page.locator("[data-share-file]").click({ timeout: 60000 });
+  assert.deepEqual(await page.evaluate(() => window.outgoing), [
+    deployed,
+    "video/mp4",
+  ]);
   assert.deepEqual(errors, []);
   console.log("All checks passed");
 } finally {
