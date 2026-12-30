@@ -73,6 +73,23 @@ try {
   await shot("inside");
   await click("finish");
   await shot("share");
+  assert.equal(
+    await page.locator(".follow").getAttribute("href"),
+    "https://www.instagram.com/catch_my_code/",
+  );
+  for (const kind of ["photo", "video"]) {
+    await click(kind);
+    const save = page.locator("[data-save-file]");
+    await save.waitFor({ timeout: 60000 });
+    await shot("export-" + kind);
+    const download = page.waitForEvent("download");
+    await save.click();
+    const file = await download;
+    const ext = kind === "photo" ? "jpg" : "mp4";
+    assert.ok(file.suggestedFilename().endsWith("." + ext));
+    await file.saveAs("qa/card." + ext);
+    await click("finish");
+  }
   await click("copy");
   const link = await page.evaluate(() => navigator.clipboard.readText());
   assert.ok(link.startsWith(url + "#card="));
@@ -113,6 +130,10 @@ try {
   await page.fill("#body", custom);
   await click("finish");
   await shot("mobile-share");
+  await click("photo");
+  await page.locator("[data-save-file]").waitFor();
+  await shot("mobile-export");
+  await click("finish");
   await click("copy");
   await page.goto(await page.evaluate(() => navigator.clipboard.readText()));
   await click("flip");
@@ -166,6 +187,31 @@ try {
   await click("close");
   await click("pick", 1);
   assert.equal(await page.inputValue("#body"), "Cheers to 2027!");
+  // Simulate an HTTPS deployment without sharing files or contacting an external host.
+  const deployed = "https://cards.example/";
+  await page.route(deployed + "**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const response = await page.request.get(url + path.slice(1));
+    await route.fulfill({ response });
+  });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "canShare", { value: () => true });
+    Object.defineProperty(navigator, "share", {
+      value: async ({ text, files }) => {
+        window.outgoing = [text, files[0].type];
+      },
+    });
+  });
+  await page.goto(deployed + "?from=test");
+  await click("pick", 8);
+  await click("finish");
+  await click("photo");
+  await page.locator("[data-share-file]").click();
+  assert.deepEqual(await page.evaluate(() => window.outgoing), [
+    deployed,
+    "image/jpeg",
+  ]);
+  await shot("public-share");
   assert.deepEqual(errors, []);
   console.log("All checks passed");
 } finally {

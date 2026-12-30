@@ -18,6 +18,16 @@ The link contains a compressed copy of the design number, lettering, recipient, 
 
 Saved hearts are stored in that browser only. An unfinished note stays available while browsing different covers in the same page. Refreshing clears it. The browser creates the PDF locally. Text uses the recipient device’s fallback fonts for characters outside the supplied fonts.
 
+## Sharing on phones
+
+Choose **Preview & share** and then **Send as video** or **Send as photo**. The browser prepares a silent portrait animation or a portrait JPEG with the front and inside. MP4 is preferred, with WebM available on some devices. Leave the tab visible during export. If device sharing is unavailable, download the file and attach it in the destination app.
+
+The website address comes from the current deployment without the query or card fragment. It appears in the file and is offered as share text where supported. Some apps discard captions, so there is also a copy button. Local previews show the Instagram handle instead. Use the production address when creating real cards.
+
+## Visitor counts
+
+After deployment, open **Analytics & metrics → Analytics** in the Netlify project. Enable Analytics if needed and check your plan before confirming. The Unique visitors chart counts distinct IP addresses per day by default. These are estimates, and the same person can appear on different days. See [Netlify Web Analytics](https://docs.netlify.com/manage/monitoring/web-analytics/overview/). The site embeds no tracking scripts or Instagram widgets.
+
 ## Paper
 
 Choose A4 or US Letter, then print the one-page PDF in portrait at actual size, single-sided. Place the printed side face up with the cover at bottom right. The note and postmark will look upside down.

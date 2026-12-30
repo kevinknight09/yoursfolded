@@ -19,6 +19,7 @@
     "@fontsource/parisienne": "^6.0.0",
     "fflate": "^0.8.4",
     "lucide": "^1.97.0",
+    "mediabunny": "^1.66.8",
     "pdf-lib": "^1.17.1"
   },
   "private": true,

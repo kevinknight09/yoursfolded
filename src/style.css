@@ -1202,3 +1202,89 @@ hr {
     animation: none !important;
   }
 }
+.follow,
+.ready-actions a,
+.export-panel .back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.follow,
+.export-panel .back {
+  font: 550 14px var(--sans);
+  color: var(--wine);
+}
+.follow {
+  margin-top: 9px;
+  padding: 5px;
+}
+.follow:hover {
+  text-decoration: underline;
+}
+.media-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.media-actions button {
+  padding: 0 7px;
+  font-size: 14px;
+  gap: 6px;
+}
+.export-panel {
+  align-self: center;
+}
+.export-panel h2 {
+  margin-top: 28px !important;
+}
+.export-preview img,
+.export-preview video {
+  width: min(74%, 37vh);
+  max-height: 71vh;
+  position: relative;
+  display: block;
+  box-shadow: 0 7px 24px #51291432;
+  border-radius: 6px;
+}
+.export-panel progress {
+  width: 100%;
+  accent-color: var(--wine);
+  margin-top: 14px;
+}
+.export-progress {
+  font-weight: 600;
+  color: var(--wine);
+  font-size: 14px;
+}
+.export-hint {
+  line-height: 1.55;
+  font-size: 15px;
+  color: var(--muted);
+  margin: 14px 0 22px;
+}
+.ready-actions {
+  display: grid;
+  gap: 12px;
+}
+.ready-actions .back {
+  padding: 10px 0;
+}
+@media (max-width: 720px) {
+  .export-preview img,
+  .export-preview video {
+    width: auto;
+    height: 39dvh;
+  }
+  .export-panel h2 {
+    margin-top: 15px !important;
+  }
+  .media-actions button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 365px) {
+  .media-actions {
+    grid-template-columns: 1fr;
+  }
+}

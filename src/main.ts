@@ -21,6 +21,9 @@ import {
   Send,
   Check,
   Printer,
+  Film,
+  Image as Photo,
+  ExternalLink,
   ChevronDown,
   Layers,
   type IconNode,
@@ -37,6 +40,7 @@ import {
   type Note,
 } from "./cards";
 import { inside, loadLettering, pdfFor } from "./paper";
+import { makeMedia, publicSite } from "./media";
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) =>
   document.querySelector<T>(s)!;
@@ -58,8 +62,8 @@ const closeButton =
   "</button>";
 const ornament =
   '<div class="ornament" aria-hidden="true"><span></span>✦<span></span></div>';
-const credit =
-  '<p class="credit">Designed and developed by <strong>Rounak Saha</strong></p>';
+const credit = `<p class="credit">Designed and developed by <strong>Rounak Saha</strong></p>
+  <a class="follow" href="https://www.instagram.com/catch_my_code/" target="_blank" rel="noopener noreferrer">Follow @catch_my_code on Instagram ${icon(ExternalLink, 14)}</a>`;
 const filters = [
   "All cards",
   "Bengali",
@@ -146,7 +150,14 @@ function gallery() {
       .join("") ||
     `<div class="empty">${icon(Heart, 34)}<h2>No saved cards yet</h2><p>Tap the heart beside a design to keep it here.</p><button class="primary" data-act="saved">Browse cards</button></div>`;
 }
+let exportJob: AbortController | undefined;
+function stopExport() {
+  exportJob?.abort();
+  exportJob = undefined;
+}
+dialog.addEventListener("close", stopExport);
 function modal(html: string, kind = "studio") {
+  stopExport();
   dialog.className = kind;
   dialog.innerHTML = html + closeButton;
   if (!dialog.open) dialog.showModal();
@@ -283,6 +294,10 @@ function finish() {
  <div class="send-options"><button data-act="copy" class="primary">${icon(Link2, 20)} Copy link</button>${typeof navigator.share === "function" ? '<button class="secondary" data-act="send">' + icon(Send) + " Share</button>" : ""}</div>
  <input class="link" readonly hidden aria-label="Card link">
  <small>Anyone with this link can read your message.</small>
+ <div class="media-actions">
+ <button class="secondary" data-act="video">${icon(Film)} Send as video</button>
+ <button class="secondary" data-act="photo">${icon(Photo)} Send as photo</button>
+ </div>
  <hr>
  <h3>Print &amp; fold</h3>
  <p>Print one-sided at actual size. Start with the printed side up and the cover at bottom right. Fold the top half behind the bottom, then the left half behind the right.</p>
@@ -292,6 +307,110 @@ function finish() {
  </section>`);
   draw(note);
   showSide(false);
+}
+async function mediaDialog(kind: "video" | "photo") {
+  const video = kind === "video";
+  modal(`<section class="preview export-preview"><img class="poster" src="${cover(note.id)}" alt="${cards[note.id].alt}"></section>
+ <section class="panel export-panel">
+ <button class="back" data-act="finish">${icon(ArrowLeft, 16)} Back to sharing</button>
+ <h2 id="dialog-title">Send as ${kind}</h2>
+ <div class="export-progress" role="status">Preparing your ${kind}…</div>
+ <progress max="100" aria-label="Export progress"></progress>
+ <p class="export-hint">Keep this window open. Your card is being made on this device.</p>
+ <div class="ready-actions" hidden>
+ <button class="primary" data-share-file>${icon(Send)} Share ${kind}</button>
+ <a class="secondary" data-save-file>${icon(Download)} Download ${kind}</a>
+ <button class="back" data-site-link>${icon(Link2)} Copy website link</button>
+ <input hidden readonly class="site-link" aria-label="Website address">
+ </div><div role="status" class="result"></div>
+ </section>`);
+  const job = (exportJob = new AbortController());
+  const progress = $<HTMLProgressElement>("progress");
+  const status = $(".export-progress"),
+    hint = $(".export-hint"),
+    result = $(".result");
+  try {
+    const file = await makeMedia(
+      { ...note },
+      kind,
+      job.signal,
+      (p) => (progress.value = p),
+    );
+    if (job.signal.aborted) return;
+    const url = URL.createObjectURL(file);
+    const preview = document.createElement(video ? "video" : "img");
+    preview.src = url;
+    if (preview instanceof HTMLVideoElement) {
+      preview.controls = true;
+      preview.muted = true;
+      preview.playsInline = true;
+      preview.setAttribute("aria-label", "Animated greeting card");
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+        void preview.play().catch(() => {});
+    } else preview.alt = "Card cover and personal message";
+    $(".export-preview").replaceChildren(preview);
+    job.signal.addEventListener("abort", () => URL.revokeObjectURL(url), {
+      once: true,
+    });
+    progress.hidden = true;
+    status.textContent =
+      "Ready · " +
+      file.type.split("/")[1].toUpperCase() +
+      " · " +
+      (file.size / 1e6).toFixed(1) +
+      " MB";
+    $(".ready-actions").hidden = false;
+    const download = $<HTMLAnchorElement>("[data-save-file]");
+    download.href = url;
+    download.download = file.name;
+    const copy = $<HTMLButtonElement>("[data-site-link]");
+    copy.hidden = !publicSite;
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(publicSite);
+        copy.textContent = "Website link copied";
+      } catch {
+        const field = $<HTMLInputElement>(".site-link");
+        field.hidden = false;
+        field.value = publicSite;
+        field.select();
+      }
+    };
+    const share = $<HTMLButtonElement>("[data-share-file]");
+    share.hidden = !navigator.canShare?.({ files: [file] });
+    if (share.hidden) download.className = "primary";
+    hint.textContent =
+      (share.hidden
+        ? "Download the file and attach it in WhatsApp or Instagram. "
+        : "Choose an app to share your card. ") +
+      (publicSite
+        ? "If the app leaves out the link, copy it below and paste it into the caption."
+        : "The website address will be included once you publish the site.");
+    share.onclick = async () => {
+      try {
+        const payload: ShareData = { files: [file] };
+        if (publicSite && navigator.canShare({ ...payload, text: publicSite }))
+          payload.text = publicSite;
+        await navigator.share(payload);
+      } catch (e) {
+        if ((e as Error).name !== "AbortError")
+          result.textContent =
+            "Sharing was unavailable. Download the file and attach it in your app.";
+      }
+    };
+  } catch {
+    if (job.signal.aborted) return;
+    progress.hidden = true;
+    status.textContent = "Couldn’t create the " + kind + " in this browser.";
+    hint.textContent = video
+      ? "Try sending a photo or sharing the card link."
+      : "Try sharing the card link instead.";
+    if (video)
+      hint.insertAdjacentHTML(
+        "afterend",
+        `<button class="secondary" data-act="photo">${icon(Photo)} Send as photo</button>`,
+      );
+  }
 }
 function recipient(n: Note) {
   document.title = "A New Year’s card for you • Yours, Folded";
@@ -396,6 +515,10 @@ document.addEventListener("click", async (e) => {
       break;
     case "finish":
       finish();
+      break;
+    case "video":
+    case "photo":
+      await mediaDialog(btn.dataset.act);
       break;
     case "edit":
       editor(true);
