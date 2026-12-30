@@ -46,6 +46,7 @@ try {
   }
   await page.goto(url);
   await shot("home");
+  assert.equal(await page.innerText(".brand"), "Yours, Folded");
   const credit = "Designed and developed by Rounak Saha";
   assert.equal(await page.innerText("footer .credit"), credit);
   await click("guide");
@@ -80,13 +81,17 @@ try {
     const download = page.waitForEvent("download");
     await click("pdf");
     const file = "qa/" + p + ".pdf";
-    await (await download).saveAs(file);
+    const downloaded = await download;
+    assert.ok(downloaded.suggestedFilename().startsWith("Yours-Folded-"));
+    await downloaded.saveAs(file);
     const pdf = await PDFDocument.load(await fs.readFile(file));
     assert.equal(pdf.getPageCount(), 1);
+    assert.ok(pdf.getTitle().startsWith("Yours, Folded"));
     assert.equal(pdf.getPage(0).getWidth(), PageSizes[p][0]);
   }
   await page.goto(link);
   await shot("delivery");
+  assert.equal(await page.innerText(".brand"), "Yours, Folded");
   await click("flip");
   await page.waitForTimeout(1000);
   await shot("read");

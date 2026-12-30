@@ -1,4 +1,4 @@
-# Dearly
+# Yours, Folded
 
 A static New Year’s card studio for 2027. All illustrations, fonts and scripts are included. No account, server code, API keys or database are needed.
 
@@ -8,13 +8,13 @@ Choose **Bengali** for Kolkata Calling, Alpana and River at Dawn. All covers and
 
 Import the GitHub repository into Netlify. The included `netlify.toml` builds the site with Node 24 and publishes `dist` on each production branch update.
 
-Extract `Dearly-hosting.zip` and publish its contents as a static website. Keep `index.html`, `assets/`, `art/`, the SVG files and the notices together. Alternatively use the source with `npm ci`, build command `npm run build`, and publish directory `dist`.
+Extract `yoursfolded-hosting.zip` and publish its contents as a static website. Keep `index.html`, `assets/`, `art/`, the SVG files and the notices together. Alternatively use the source with `npm ci`, build command `npm run build`, and publish directory `dist`.
 
 Use HTTPS for clipboard and device sharing. The site can live at the domain root or in a subfolder with a trailing slash. Open it at the public address before making cards for other people. Links made on localhost point back to localhost. Try a link from your live site in a private browser window before announcing it.
 
 ## How cards work
 
-The link contains a compressed copy of the design number, lettering, recipient, message and signature after `#card=`. A visitor can open it in a browser even if they have never used Dearly. Anyone with a copy can read the card. The link is not encrypted and there is no revocation service. Share the whole link including the fragment. Keep the original site URL, design numbers and fonts available so earlier links still work.
+The link contains a compressed copy of the design number, lettering, recipient, message and signature after `#card=`. A visitor can open it in a browser even if they have never used Yours, Folded. Anyone with a copy can read the card. The link is not encrypted and there is no revocation service. Share the whole link including the fragment. Keep the original site URL, design numbers and fonts available so earlier links still work.
 
 Saved hearts are stored in that browser only. An unfinished note stays available while browsing different covers in the same page. Refreshing clears it. The browser creates the PDF locally. Text uses the recipient device’s fallback fonts for characters outside the supplied fonts.
 

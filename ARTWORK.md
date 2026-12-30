@@ -1,4 +1,4 @@
-# Dearly artwork
+# Yours, Folded artwork
 
 Generated with the built-in image generator. The cover files and gallery thumbnails are in `public/art`. The two header illustrations (8 and 9) have transparent backgrounds.
 

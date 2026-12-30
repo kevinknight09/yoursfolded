@@ -51,7 +51,7 @@ function icon(node: IconNode, size = 18) {
 const app = $("#app"),
   dialog = $<HTMLDialogElement>("dialog");
 const brand =
-  '<a class="brand" href="./"><img src="./mail.svg" width="45" height="38" alt="">Dearly</a>';
+  '<a class="brand" href="./"><img src="./mail.svg" width="45" height="38" alt=""><span>Yours, <em>Folded</em></span></a>';
 const closeButton =
   '<button class="close" data-act="close" aria-label="Close">' +
   icon(X, 21) +
@@ -72,7 +72,12 @@ let filter = 0,
   favorites = false;
 let saved: number[] = [];
 try {
-  const data = JSON.parse(localStorage.getItem("dearly-hearts") || "[]");
+  // Preserve existing favorites when someone revisits the same site after the rename.
+  const data = JSON.parse(
+    localStorage.getItem("yoursfolded-hearts") ??
+      localStorage.getItem("dearly-hearts") ??
+      "[]",
+  );
   if (Array.isArray(data))
     saved = cards.map((_, i) => i).filter((i) => data.includes(i));
 } catch {}
@@ -84,7 +89,7 @@ let note = blank(),
 let receiving: Note | null = null;
 
 function home() {
-  document.title = "Dearly • New Year’s Cards for 2027";
+  document.title = "Yours, Folded • New Year’s Cards for 2027";
   app.innerHTML = `
  <header><div class="wrap bar">${brand}
  <nav><button data-act="guide">${icon(BookOpen, 19)}How it works</button>
@@ -151,7 +156,7 @@ function modal(html: string, kind = "studio") {
 }
 function guide() {
   modal(
-    `<div class="kicker">Dearly</div><h2 id="dialog-title">How it works</h2>
+    `<div class="kicker">Yours, Folded</div><h2 id="dialog-title">How it works</h2>
  ${[
    [
      Layers,
@@ -289,7 +294,7 @@ function finish() {
   showSide(false);
 }
 function recipient(n: Note) {
-  document.title = "A New Year’s card for you • Dearly";
+  document.title = "A New Year’s card for you • Yours, Folded";
   app.innerHTML = `<div class="recipient">${brand}
  <main><div class="kicker"><span></span>Special delivery<span></span></div><h1>A card for you</h1>
  ${book(n)}<p class="sr transcript" hidden></p><button data-act="flip" class="primary open-btn"></button>
@@ -347,7 +352,7 @@ document.addEventListener("click", async (e) => {
     case "heart":
       saved = saved.includes(i) ? saved.filter((x) => x !== i) : [...saved, i];
       try {
-        localStorage.setItem("dearly-hearts", JSON.stringify(saved));
+        localStorage.setItem("yoursfolded-hearts", JSON.stringify(saved));
       } catch {}
       if (favorites) gallery();
       else {

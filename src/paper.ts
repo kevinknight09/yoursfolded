@@ -13,7 +13,7 @@ const unit =
 export async function loadLettering() {
   await Promise.all(
     families.map((font) =>
-      document.fonts.load("55px " + font, "Dearly শুভেচ্ছা ২০২৭"),
+      document.fonts.load("55px " + font, "Yours, Folded শুভেচ্ছা ২০২৭"),
     ),
   );
 }
@@ -133,7 +133,7 @@ export async function pdfFor(n: Note, paper: string) {
     loadLettering(),
   ]);
   const doc = await PDFDocument.create();
-  doc.setTitle("Dearly • " + cards[n.id].name);
+  doc.setTitle("Yours, Folded • " + cards[n.id].name);
   const page = doc.addPage(
     paper === "Letter" ? PageSizes.Letter : PageSizes.A4,
   );
@@ -199,7 +199,7 @@ export async function pdfFor(n: Note, paper: string) {
   const a = document.createElement("a");
   a.href = url;
   a.download =
-    "Dearly-" + cards[n.id].name.replaceAll(" ", "-") + "-" + paper + ".pdf";
+    "Yours-Folded-" + cards[n.id].name.replaceAll(" ", "-") + "-" + paper + ".pdf";
   document.body.append(a);
   a.click();
   a.remove();

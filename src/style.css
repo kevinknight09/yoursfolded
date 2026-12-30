@@ -85,6 +85,7 @@ header {
 .bar,
 nav,
 .brand {
+  white-space: nowrap;
   display: flex;
   align-items: center;
 }
@@ -96,9 +97,12 @@ nav,
   width: max-content;
   gap: 10px;
   color: var(--wine);
-  font: 650 36px/1 var(--display);
+  font: 650 33px/1 var(--display);
   letter-spacing: -1.7px;
   padding-bottom: 6px;
+}
+.brand em {
+  font-weight: 500;
 }
 .brand img {
   margin-top: 7px;
@@ -1168,6 +1172,28 @@ hr {
   }
   .panel {
     padding: 22px 16px;
+  }
+}
+@media (max-width: 465px) {
+  .bar .brand {
+    font-size: clamp(21px, 6vw, 28px);
+    letter-spacing: -0.9px;
+  }
+  .bar .brand img {
+    width: 28px;
+  }
+  nav {
+    gap: 10px;
+  }
+  .saved {
+    padding-inline: 9px;
+    gap: 4px;
+  }
+}
+@media (max-width: 375px) {
+  .saved span {
+    position: absolute;
+    clip-path: inset(100%);
   }
 }
 @media (prefers-reduced-motion: reduce) {
