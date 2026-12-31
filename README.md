@@ -20,9 +20,9 @@ Saved hearts are stored in that browser only. An unfinished note stays available
 
 ## Sharing on phones
 
-Choose **Preview & share** and then **Send as video** or **Send as photo**. The browser prepares a silent portrait animation or a portrait JPEG with the front and inside. MP4 is preferred, with WebM available on some devices. Leave the tab visible during export. If device sharing is unavailable, download the file and attach it in the destination app.
+Choose **Preview & share** and then **Send as video** or **Send as photo**. The browser prepares a portrait animation with an original instrumental generated with Sound, or a portrait JPEG with the front and inside. The four cuts under `public/music/` match the video lengths and fade out at the end. Press play to hear the preview. MP4 is preferred, with WebM available on some devices. Leave the tab visible during export. If device sharing is unavailable, download the file and attach it in the destination app.
 
-The website address comes from the current deployment without the query or card fragment. It appears in the file and is offered as share text where supported. Some apps discard captions, so there is also a copy button. Local exports leave the address blank. The Instagram follow link appears only on the gallery.
+The website address comes from the current deployment without the query or card fragment. It appears in the file and follows the sender’s name in the share caption. Leave From blank for “You’ve received a card”. Some apps discard captions, so there is also a copy button. Local exports leave the address blank. The Instagram follow link appears only on the gallery. Names and messages are processed on the device. Avoid private or confidential information in cards and captions.
 
 ## Visitor counts
 

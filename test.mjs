@@ -88,6 +88,15 @@ try {
     const ext = kind === "photo" ? "jpg" : "mp4";
     assert.ok(file.suggestedFilename().endsWith("." + ext));
     await file.saveAs("qa/card." + ext);
+    if (kind === "video") {
+      const { Input, BufferSource, MP4 } = await import("mediabunny");
+      const input = new Input({
+        formats: [MP4],
+        source: new BufferSource(await fs.readFile("qa/card.mp4")),
+      });
+      assert.ok(await input.getPrimaryAudioTrack(), "Export includes music");
+      input.dispose();
+    }
     await click("finish");
   }
   await click("copy");
@@ -205,19 +214,24 @@ try {
   });
   await page.goto(deployed + "?from=test");
   await click("pick", 8);
+  assert.match(await page.innerText(".privacy"), /confidential/);
+  await page.fill("#from", "Rounak");
   await click("finish");
   await click("photo");
   await page.locator("[data-share-file]").click();
   assert.deepEqual(await page.evaluate(() => window.outgoing), [
-    deployed,
+    "Rounak sent you a card\n" + deployed,
     "image/jpeg",
   ]);
   await shot("public-share");
   await click("finish");
+  await click("edit");
+  await page.fill("#from", "   ");
+  await click("finish");
   await click("video");
   await page.locator("[data-share-file]").click({ timeout: 60000 });
   assert.deepEqual(await page.evaluate(() => window.outgoing), [
-    deployed,
+    "You’ve received a card\n" + deployed,
     "video/mp4",
   ]);
   assert.deepEqual(errors, []);

@@ -708,6 +708,10 @@ small,
 .below button:hover {
   text-decoration: underline;
 }
+.privacy {
+  line-height: 1.5;
+  text-wrap: pretty;
+}
 .fonts {
   margin: 9px 0 26px;
   gap: 8px;
@@ -1010,7 +1014,18 @@ hr {
     gap: 10px;
   }
   .preview .book {
-    width: min(44vw, 20vh);
+    width: min(39vw, 16vh);
+  }
+  .preview:has(.book) {
+    flex-direction: row;
+    gap: 20px;
+  }
+  .preview .sides {
+    flex-direction: column;
+    border-radius: 18px;
+  }
+  .panel .privacy {
+    margin: 8px 0 13px;
   }
   .preview .opened .leaf {
     transform: rotateY(-118deg);

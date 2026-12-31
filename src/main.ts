@@ -63,6 +63,7 @@ const closeButton =
 const ornament =
   '<div class="ornament" aria-hidden="true"><span></span>✦<span></span></div>';
 const credit = `<p class="credit">Designed and developed by <strong>Rounak Saha</strong></p>`;
+const privacy = `<small class="privacy">We don’t store your names or messages on our servers. Anyone with the card link can read it. Please leave out private or confidential information.</small>`;
 const follow = `<a class="follow" href="https://www.instagram.com/catch_my_code/" target="_blank" rel="noopener noreferrer">Follow @catch_my_code on Instagram ${icon(ExternalLink, 14)}</a>`;
 const filters = [
   "All cards",
@@ -242,7 +243,7 @@ function editor(open = false) {
  <div class="kicker">${cards[note.id].name}</div>
  <h2 id="dialog-title">Make it yours</h2>
  <div class="names"><label>To<input id="to" placeholder="Dear Alex," maxlength="40" autocomplete="off"></label>
- <label>From<input id="from" placeholder="With love, Sam" maxlength="40" autocomplete="off"></label></div>
+ <label>From<input id="from" placeholder="Sam" maxlength="40" autocomplete="off"></label></div>
  <div class="message-row"><label for="body">Your message</label>
  <div class="select">${icon(BookOpen, 16)}<select id="preset" aria-label="Choose a message">
  <option value="-1">Write my own</option>
@@ -250,6 +251,7 @@ function editor(open = false) {
  <textarea id="body" rows="5" maxlength="400" placeholder="What do you wish for them in 2027?"></textarea>
  <div class="below"><button data-act="clear">Clear message</button><span id="count"></span></div>
  <div class="label">Lettering</div><div class="fonts">${fonts.map((font, i) => `<button data-act="font" data-i="${i}" aria-pressed="${i === note.font}">${font}</button>`).join("")}</div>
+ ${privacy}
  <button class="primary" data-act="finish">Preview &amp; share ${icon(ArrowRight)}</button>
  </section>`);
   for (const key of ["to", "from", "body"] as const) {
@@ -293,7 +295,7 @@ function finish() {
  <p>Share a link to a card they can open on any device.</p>
  <div class="send-options"><button data-act="copy" class="primary">${icon(Link2, 20)} Copy link</button>${typeof navigator.share === "function" ? '<button class="secondary" data-act="send">' + icon(Send) + " Share</button>" : ""}</div>
  <input class="link" readonly hidden aria-label="Card link">
- <small>Anyone with this link can read your message.</small>
+ ${privacy}
  <div class="media-actions">
  <button class="secondary" data-act="video">${icon(Film)} Send as video</button>
  <button class="secondary" data-act="photo">${icon(Photo)} Send as photo</button>
@@ -310,6 +312,16 @@ function finish() {
 }
 async function mediaDialog(kind: "video" | "photo") {
   const video = kind === "video";
+  const sender = note.from
+    .trim()
+    .replace(/^(?:with love|love|from|yours truly|best wishes),\s*/i, "")
+    .trim();
+  const caption = [
+    sender ? sender + " sent you a card" : "You’ve received a card",
+    publicSite,
+  ]
+    .filter(Boolean)
+    .join("\n");
   modal(`<section class="preview export-preview"><img class="poster" src="${cover(note.id)}" alt="${cards[note.id].alt}"></section>
  <section class="panel export-panel">
  <button class="back" data-act="finish">${icon(ArrowLeft, 16)} Back to sharing</button>
@@ -320,8 +332,8 @@ async function mediaDialog(kind: "video" | "photo") {
  <div class="ready-actions" hidden>
  <button class="primary" data-share-file>${icon(Send)} Share ${kind}</button>
  <a class="secondary" data-save-file>${icon(Download)} Download ${kind}</a>
- <button class="back" data-site-link>${icon(Link2)} Copy website link</button>
- <input hidden readonly class="site-link" aria-label="Website address">
+ <button class="back" data-site-link>${icon(Link2)} Copy caption</button>
+ <textarea hidden readonly class="site-link" aria-label="Share caption"></textarea>
  </div><div role="status" class="result"></div>
  </section>`);
   const job = (exportJob = new AbortController());
@@ -342,11 +354,9 @@ async function mediaDialog(kind: "video" | "photo") {
     preview.src = url;
     if (preview instanceof HTMLVideoElement) {
       preview.controls = true;
-      preview.muted = true;
       preview.playsInline = true;
-      preview.setAttribute("aria-label", "Animated greeting card");
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-        void preview.play().catch(() => {});
+      preview.setAttribute("aria-label", "Animated greeting card with music");
+      preview.preload = "auto";
     } else preview.alt = "Card cover and personal message";
     $(".export-preview").replaceChildren(preview);
     job.signal.addEventListener("abort", () => URL.revokeObjectURL(url), {
@@ -364,15 +374,14 @@ async function mediaDialog(kind: "video" | "photo") {
     download.href = url;
     download.download = file.name;
     const copy = $<HTMLButtonElement>("[data-site-link]");
-    copy.hidden = !publicSite;
     copy.onclick = async () => {
       try {
-        await navigator.clipboard.writeText(publicSite);
-        copy.textContent = "Website link copied";
+        await navigator.clipboard.writeText(caption);
+        copy.textContent = "Caption copied";
       } catch {
-        const field = $<HTMLInputElement>(".site-link");
+        const field = $<HTMLTextAreaElement>(".site-link");
         field.hidden = false;
-        field.value = publicSite;
+        field.value = caption;
         field.select();
       }
     };
@@ -380,17 +389,18 @@ async function mediaDialog(kind: "video" | "photo") {
     share.hidden = !navigator.canShare?.({ files: [file] });
     if (share.hidden) download.className = "primary";
     hint.textContent =
+      (video ? "Press play to preview with music. " : "") +
       (share.hidden
         ? "Download the file and attach it in WhatsApp or Instagram. "
         : "Choose an app to share your card. ") +
       (publicSite
-        ? "If the app leaves out the link, copy it below and paste it into the caption."
+        ? "If the app leaves out the caption, copy it below and paste it into your message."
         : "The website address will be included once you publish the site.");
     share.onclick = async () => {
       try {
         const payload: ShareData = { files: [file] };
-        if (publicSite && navigator.canShare({ ...payload, text: publicSite }))
-          payload.text = publicSite;
+        if (navigator.canShare({ ...payload, text: caption }))
+          payload.text = caption;
         await navigator.share(payload);
       } catch (e) {
         if ((e as Error).name !== "AbortError")

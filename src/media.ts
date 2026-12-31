@@ -172,6 +172,26 @@ export async function makeMedia(
   signal: AbortSignal,
   progress: (percent: number) => void,
 ) {
+  // Unlock the recorder's audio path while the user's tap is still active.
+  // The WebCodecs path uses the encoded soundtrack directly.
+  const context =
+    kind === "video" && typeof AudioContext !== "undefined"
+      ? new AudioContext()
+      : null;
+  try {
+    return await renderMedia(n, kind, signal, progress, context);
+  } finally {
+    await context?.close();
+  }
+}
+
+async function renderMedia(
+  n: Note,
+  kind: "video" | "photo",
+  signal: AbortSignal,
+  progress: (percent: number) => void,
+  context: AudioContext | null,
+) {
   const { stage, draw } = await artwork(n, kind === "photo");
   const name = "Yours-Folded-" + cards[n.id].name.replaceAll(" ", "-");
   signal.throwIfAborted();
@@ -182,15 +202,26 @@ export async function makeMedia(
     );
     return new File([blob], name + ".jpg", { type: "image/jpeg" });
   }
+  // Each pre-encoded cut includes its own soft ending. No device AAC encoder is required.
+  const readingTime = 8 + (n.to + n.body + n.from).length / 16;
   const duration =
-    8 +
-    Math.min(22, Math.max(6, Math.ceil((n.to + n.body + n.from).length / 16)));
+    [16, 20, 24, 30].find((seconds) => seconds >= readingTime) ?? 30;
+  const response = await fetch("./music/warmth-" + duration + ".m4a", {
+    signal,
+  });
+  if (!response.ok) throw new Error("Music unavailable");
+  const music = await response.arrayBuffer();
   const fps = 24;
   if (typeof VideoEncoder !== "undefined") {
     const {
       Output,
       BufferTarget,
       CanvasSource,
+      Input,
+      MP4,
+      BufferSource,
+      EncodedAudioPacketSource,
+      EncodedPacketSink,
       Mp4OutputFormat,
       canEncodeVideo,
     } = await import("mediabunny");
@@ -202,10 +233,27 @@ export async function makeMedia(
       });
       const source = new CanvasSource(stage, { codec: "avc", bitrate });
       output.addVideoTrack(source, { frameRate: fps });
+      const input = new Input({
+        formats: [MP4],
+        source: new BufferSource(music),
+      });
+      const soundtrack = new EncodedAudioPacketSource("aac");
+      output.addAudioTrack(soundtrack);
       try {
+        const track = await input.getPrimaryAudioTrack();
+        const decoderConfig = await track?.getDecoderConfig();
+        if (!track || !decoderConfig) throw new Error("Missing soundtrack");
+        const packets = new EncodedPacketSink(track).packets();
+        let next = await packets.next();
         await output.start();
         for (let i = 0; i < duration * fps; i++) {
           signal.throwIfAborted();
+          while (!next.done && next.value.timestamp < (i + 1) / fps) {
+            // Skip AAC priming samples before the first visible frame.
+            if (next.value.timestamp >= 0)
+              await soundtrack.add(next.value, { decoderConfig });
+            next = await packets.next();
+          }
           draw(i / fps, duration);
           await source.add(i / fps, 1 / fps);
           if (i % 6 === 0) {
@@ -220,21 +268,30 @@ export async function makeMedia(
       } catch {
         await output.cancel().catch(() => {});
         signal.throwIfAborted();
+      } finally {
+        input.dispose();
       }
     }
   }
   // Older phones may only offer a real-time recorder.
   signal.throwIfAborted();
-  if (!stage.captureStream || typeof MediaRecorder === "undefined")
+  if (!context || !stage.captureStream || typeof MediaRecorder === "undefined")
     throw new Error("unsupported");
   const mimeType = [
-    "video/mp4;codecs=avc1.42001f",
+    "video/mp4;codecs=avc1.42001f,mp4a.40.2",
     "video/mp4",
-    "video/webm;codecs=vp8",
+    "video/webm;codecs=vp8,opus",
   ].find((m) => MediaRecorder.isTypeSupported(m));
   if (!mimeType) throw new Error("unsupported");
   const stream = stage.captureStream(fps);
   try {
+    const destination = context.createMediaStreamDestination();
+    const song = context.createBufferSource();
+    song.buffer = await context.decodeAudioData(music.slice(0));
+    song.connect(destination);
+    stream.addTrack(destination.stream.getAudioTracks()[0]);
+    signal.throwIfAborted();
+    if (context.state !== "running") throw new Error("Audio not active");
     const recorder = new MediaRecorder(stream, {
       mimeType,
       videoBitsPerSecond: 4000000,
@@ -260,6 +317,7 @@ export async function makeMedia(
       signal.addEventListener("abort", stop, { once: true });
       draw(0, duration);
       recorder.start();
+      song.start();
       const start = performance.now();
       function tick() {
         const t = (performance.now() - start) / 1000;
